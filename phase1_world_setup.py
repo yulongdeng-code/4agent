@@ -152,7 +152,7 @@ class CuriousAgent:
         ]
         
         # 检测该位置的物体
-        closest_objects = p.getClosestObjects(
+        closest_objects = p.getClosestPoints(
             bodyA=self.robot_id,
             bodyB=-1,
             distance=0.35,
@@ -307,14 +307,11 @@ class VirtualWorld:
             physicsClientId=self.client_id
         )
         
-        # 创建方格纹理
-        texture_id = self._create_checkerboard_texture()
-        
+        # 创建地面视觉形状（不使用纹理）
         ground_visual = p.createVisualShape(
             p.GEOM_BOX,
             halfExtents=[self.room_size/2, self.room_size/2, 0.01],
-            rgbaColor=[1, 1, 1, 1],
-            textureUniqueId=texture_id,
+            rgbaColor=[0.8, 0.8, 0.8, 1],
             physicsClientId=self.client_id
         )
         
@@ -378,26 +375,10 @@ class VirtualWorld:
         print(f"房间创建完成: {self.room_size}m × {self.room_size}m")
         
     def _create_checkerboard_texture(self) -> int:
-        """创建方格纹理"""
-        texture_size = 256
-        texture_data = np.zeros((texture_size, texture_size, 3), dtype=np.uint8)
-        
-        square_size = 32
-        for i in range(texture_size):
-            for j in range(texture_size):
-                if (i // square_size + j // square_size) % 2 == 0:
-                    texture_data[i, j] = [200, 200, 200]  # 浅灰
-                else:
-                    texture_data[i, j] = [100, 100, 100]  # 深灰
-        
-        texture_id = p.createTexture(
-            texture_size,
-            texture_size,
-            texture_data.flatten().tolist(),
-            physicsClientId=self.client_id
-        )
-        
-        return texture_id
+        """创建方格纹理（简化版，使用纯色）"""
+        # PyBullet的纹理API较为复杂，这里简化为使用纯色
+        # 返回-1表示不使用纹理
+        return -1
     
     def spawn_random_objects(self, num_objects: int = 50):
         """随机散布积木"""
